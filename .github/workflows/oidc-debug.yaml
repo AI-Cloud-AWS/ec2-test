@@ -1,0 +1,13 @@
+name: Show OIDC subject
+on: workflow_dispatch
+permissions:
+  id-token: write
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: |
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" \
+          | jq -r '.value | split(".")[1] | gsub("-";"+") | gsub("_";"/") | @base64d | fromjson | .sub'
