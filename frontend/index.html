@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>EC2 HTTP Test</title>
+</head>
+<body style="font-family: Arial; text-align: center; margin-top: 80px;">
+  <h1 id="title">Checking…</h1>
+  <p id="message"></p>
+  <p>Hostname: <span id="hostname">-</span></p>
+  <p>Time: <span id="time">-</span></p>
+  <p><a href="/health">Health endpoint</a></p>
+  <script>
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
+    fetch("/health")
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(d => {
+        set("title", "EC2 is reachable!");
+        document.getElementById("title").style.color = "green";
+        set("message", "HTTP connectivity successful.");
+        set("hostname", d.hostname);
+        set("time", d.timestamp);
+      })
+      .catch(() => set("title", "Backend unavailable"));
+  </script>
+</body>
+</html>

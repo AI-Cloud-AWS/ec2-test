@@ -1,0 +1,18 @@
+services:
+  backend:
+    image: ${REGISTRY}/ec2-test-backend:${TAG}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    image: ${REGISTRY}/ec2-test-frontend:${TAG}
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
